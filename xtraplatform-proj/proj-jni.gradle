@@ -1,9 +1,9 @@
 
 ext {
     projJniVersion = '2.1-SNAPSHOT'
-    // branch ii-main as of 2026-11-03
-    projJniCommit = '1ab30cb1c35a8a6f46d43962342e4527309d7320'
-    projJniGithubOrg = 'interactive-instruments'
+    // branch main as of 2026-12-01
+    projJniCommit = '06db3877e1c2bdea85a021652250143c0cdfe030'
+    projJniGithubOrg = 'OSGeo'
     geoApiVersion = '3.0.2'
     mavenVersion = '3.8.4'
 }
