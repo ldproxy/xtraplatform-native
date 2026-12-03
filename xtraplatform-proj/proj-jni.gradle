@@ -1,10 +1,10 @@
 
 ext {
-    projJniVersion = '1.0-SNAPSHOT'
-    // branch proj8-updates as of 2026-10-26
-    projJniCommit = '1fedc9f37901c7ce5dbd460e6a252ba4abc498c8'
-    projJniGithubOrg = 'interactive-instruments'
-    geoApiVersion = '3.0.1'
+    projJniVersion = '2.1-SNAPSHOT'
+    // branch main as of 2026-12-01
+    projJniCommit = '06db3877e1c2bdea85a021652250143c0cdfe030'
+    projJniGithubOrg = 'OSGeo'
+    geoApiVersion = '3.0.2'
     mavenVersion = '3.8.4'
 }
 
@@ -40,7 +40,7 @@ task downloadProjJni(type: Download) {
     overwrite false
 }
 
-task getProjJni(dependsOn: downloadProjJni, type: Copy) {
+task getProjJni(dependsOn: downloadProjJni, type: Sync) {
     from(zipTree(downloadProjJni.dest)) {
         eachFile { fcd ->
             fcd.relativePath = new RelativePath(true, fcd.relativePath.segments.drop(1))
