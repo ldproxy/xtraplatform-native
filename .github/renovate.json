@@ -39,6 +39,11 @@
       "matchPackageNames": ["libspatialite"],
       "extractVersion": "^libspatialite-(?<version>.+)\\.tar\\.gz$",
       "versioning": "regex:^(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)(-(?<prerelease>RC\\d+))?$"
+    },
+    {
+      "description": "GEOS 3.14+ requires C++17, the SLES build container only has GCC 7.5",
+      "matchPackageNames": ["libgeos/geos"],
+      "allowedVersions": "<3.14.0"
     }
   ]
 }
