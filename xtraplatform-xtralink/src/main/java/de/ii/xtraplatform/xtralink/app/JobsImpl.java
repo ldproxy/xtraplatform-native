@@ -139,7 +139,13 @@ public class JobsImpl implements Jobs, JobProcessing, AppLifeCycle {
             appContext.getInstanceName(),
             persistentQueue ? Queue.REDIS : Queue.LOCAL,
             appContext.getConfiguration().getRedis().getCluster(),
-            appContext.getConfiguration().getRedis().getNodes());
+            appContext.getConfiguration().getRedis().getNodes(),
+            false,
+            Optional.empty(),
+            Optional.empty(),
+            0,
+            Optional.empty(),
+            Optional.empty());
 
     JobQueue.start(queueConfiguration);
 
@@ -154,7 +160,7 @@ public class JobsImpl implements Jobs, JobProcessing, AppLifeCycle {
   // permanently, and a closed cancel listener cannot stop the ones still running.
   @Override
   public void onStop() {
-    JobQueue.stop();
+    JobQueue.stop().join();
 
     registrations.forEach(Registration::close);
 
@@ -231,7 +237,7 @@ public class JobsImpl implements Jobs, JobProcessing, AppLifeCycle {
 
   @Override
   public boolean delete(String id) {
-    return JobQueue.delete(id);
+    return JobQueue.delete(id).join();
   }
 
   @Override

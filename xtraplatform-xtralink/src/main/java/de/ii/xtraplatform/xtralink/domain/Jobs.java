@@ -89,7 +89,10 @@ public interface Jobs {
           partials,
           false,
           List.of(),
-          ttlSeconds);
+          ttlSeconds,
+          Optional.empty(),
+          Optional.empty(),
+          Optional.empty());
     } catch (IOException e) {
       throw new RuntimeException(e);
     }
@@ -109,7 +112,10 @@ public interface Jobs {
         job.partials(),
         job.sequential(),
         List.of(followUps),
-        job.ttlSeconds());
+        job.ttlSeconds(),
+        job.exclusive(),
+        job.onConflict(),
+        job.carryOutputs());
   }
 
   static PartialJobConfiguration createPartial(
