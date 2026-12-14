@@ -21,10 +21,7 @@ import com.fasterxml.jackson.module.afterburner.AfterburnerModule;
 import de.ii.xtralink.jobs.Identifiers.Status;
 import de.ii.xtralink.jobs.Job;
 import de.ii.xtralink.jobs.JobConfiguration;
-import de.ii.xtralink.jobs.JobProgress;
 import de.ii.xtralink.jobs.PartialJob;
-import de.ii.xtralink.jobs.PartialJobConfiguration;
-import de.ii.xtralink.jobs.ProgressUpdate;
 import de.ii.xtralink.jobs.internal.JobListener;
 import de.ii.xtraplatform.base.domain.JacksonProvider.IntervalMixin;
 import de.ii.xtraplatform.xtralink.domain.JobContext.JobContextEntity;
@@ -58,87 +55,10 @@ public interface Jobs {
   TypeReference<Map<String, Object>> MAP_TYPE = new TypeReference<>() {};
   String RESOURCE_TYPE = "jobs";
 
-  // TODO: add various methods or builder
-  static JobConfiguration create(
-      String type,
-      int priority,
-      String label,
-      String description,
-      Object inputs,
-      Object context,
-      Map<String, Object> progressDetails,
-      List<String> partials,
-      Optional<Integer> ttlSeconds) {
-
+  static Map<String, Object> toMap(Object value) {
     try {
-      byte[] inputsBytes = DEFAULT_MAPPER.writeValueAsBytes(inputs);
-      Map<String, Object> inputsMap = DEFAULT_MAPPER.readValue(inputsBytes, MAP_TYPE);
-      byte[] contextBytes = DEFAULT_MAPPER.writeValueAsBytes(context);
-      Map<String, Object> contextMap = DEFAULT_MAPPER.readValue(contextBytes, MAP_TYPE);
-
-      return new JobConfiguration(
-          type,
-          priority,
-          label,
-          description,
-          inputsMap,
-          contextMap,
-          new JobProgress(0, 0, 0, progressDetails),
-          true,
-          true,
-          partials,
-          false,
-          List.of(),
-          ttlSeconds,
-          Optional.empty(),
-          Optional.empty(),
-          Optional.empty(),
-          Optional.empty());
-    } catch (IOException e) {
-      throw new RuntimeException(e);
-    }
-  }
-
-  static JobConfiguration addFollowUps(JobConfiguration job, JobConfiguration... followUps) {
-    return new de.ii.xtralink.jobs.JobConfiguration(
-        job.kind(),
-        job.priority(),
-        job.label(),
-        job.description(),
-        job.inputs(),
-        job.context(),
-        job.progress(),
-        job.setup(),
-        job.cleanup(),
-        job.partials(),
-        job.sequential(),
-        List.of(followUps),
-        job.ttlSeconds(),
-        job.exclusive(),
-        job.onConflict(),
-        job.carryOutputs(),
-        job.exclusiveKey());
-  }
-
-  static PartialJobConfiguration createPartial(
-      String type,
-      int priority,
-      String partOf,
-      Object context,
-      int progressTotal,
-      List<ProgressUpdate> progressUpdates) {
-    try {
-      byte[] contextBytes = DEFAULT_MAPPER.writeValueAsBytes(context);
-      Map<String, Object> contextMap = DEFAULT_MAPPER.readValue(contextBytes, MAP_TYPE);
-
-      return new PartialJobConfiguration(
-          type,
-          priority,
-          partOf,
-          new JobProgress(0, progressTotal, 0, null),
-          progressUpdates,
-          Optional.empty(),
-          contextMap);
+      byte[] bytes = DEFAULT_MAPPER.writeValueAsBytes(value);
+      return DEFAULT_MAPPER.readValue(bytes, MAP_TYPE);
     } catch (IOException e) {
       throw new RuntimeException(e);
     }
@@ -148,6 +68,14 @@ public interface Jobs {
 
   default Job push(JobConfiguration job) {
     return push(job, j -> {});
+  }
+
+  default Job push(JobDefinition job, JobListener onChange) {
+    return push(job.toConfiguration(), onChange);
+  }
+
+  default Job push(JobDefinition job) {
+    return push(job.toConfiguration());
   }
 
   CompletableFuture<Job> waitFor(String id);

@@ -20,6 +20,10 @@ public interface JobProcessing {
 
   PartialJob push(PartialJobConfiguration partialJob);
 
+  default PartialJob push(PartialJobDefinition partialJob) {
+    return push(partialJob.toConfiguration());
+  }
+
   PartialJob repush(String id);
 
   void init(String jobId, int progressTotal, Map<String, ?> progressDetails);
