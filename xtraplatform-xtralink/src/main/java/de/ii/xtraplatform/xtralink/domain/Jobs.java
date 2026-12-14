@@ -92,6 +92,7 @@ public interface Jobs {
           ttlSeconds,
           Optional.empty(),
           Optional.empty(),
+          Optional.empty(),
           Optional.empty());
     } catch (IOException e) {
       throw new RuntimeException(e);
@@ -115,7 +116,8 @@ public interface Jobs {
         job.ttlSeconds(),
         job.exclusive(),
         job.onConflict(),
-        job.carryOutputs());
+        job.carryOutputs(),
+        job.exclusiveKey());
   }
 
   static PartialJobConfiguration createPartial(
