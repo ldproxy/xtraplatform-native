@@ -1,7 +1,7 @@
 
 ext {
     // renovate: datasource=custom.sqlite depName=sqlite
-    sqliteDownload = '2026/sqlite-autoconf-3540100'
+    sqliteDownload = '2026/sqlite-autoconf-3550000'
 }
 
 ext {
